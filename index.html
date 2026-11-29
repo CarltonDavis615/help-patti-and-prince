@@ -392,16 +392,16 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
   // Rides and errands have no calendar: helpers just leave their name and when they're free.
   function slotsForDay(i) {
     var s = [];
-    s.push({ type: 'meal-dinner', need: 'meals', what: 'Dinner', when: 'Drop off 5:00 to 6:30 PM' });
-    s.push({ type: 'walk-am', need: 'walks', what: 'Morning walk', when: 'About 8:00 AM' });
-    s.push({ type: 'walk-pm', need: 'walks', what: 'Evening walk', when: 'About 6:00 PM' });
+    if (i >= 2) s.push({ type: 'meal-dinner', need: 'meals', what: 'Dinner', when: 'Drop off 5:00 to 6:30 PM' });
+    if (i >= 2) s.push({ type: 'walk-am', need: 'walks', what: 'Morning walk', when: 'About 8:00 AM' });
+    if (i >= 2) s.push({ type: 'walk-pm', need: 'walks', what: 'Evening walk', when: 'About 6:00 PM' });
     return s;
   }
   /* ===== end of settings ===== */
 
   var NEEDS = {
-    meals: { title: 'Bring a meal', short: 'Meals', blurb: 'Dinner each night.', notePrompt: "What you're bringing (optional)" },
-    walks: { title: 'Walk Prince', short: 'Walks', blurb: 'A morning walk and an evening walk each day.', notePrompt: 'A note for Patti (optional)' },
+    meals: { title: 'Bring a meal', short: 'Meals', blurb: 'Dinner each night, starting December 9.', notePrompt: "What you're bringing (optional)" },
+    walks: { title: 'Walk Prince', short: 'Walks', blurb: 'A morning walk and an evening walk each day, starting December 9.', notePrompt: 'A note for Patti (optional)' },
     rides: { title: 'Rides and errands', short: 'Rides', blurb: "Let Patti know you can give a ride or run an errand. No calendar, just your name and when you're free.", notePrompt: 'When are you usually free?' }
   };
 
