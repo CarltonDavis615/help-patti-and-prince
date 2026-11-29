@@ -328,7 +328,7 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
       <h2 id="thanks-h">Thank you!</h2>
       <p class="summary" id="thanks-summary"></p>
       <p>Patti's address is <strong>6324 Sweetgum Lane, Nashville, TN 37221</strong>. Please text her before you come by.</p>
-      <p class="muted">Plans change? Come back to this page on this same phone or computer and tap "Remove your sign-up" and pick a new spot, or just text Patti.</p>
+      <p class="muted">Plans change? Come back to this page on this same phone or computer and tap "Remove your sign-up" and pick a new spot (rides and errands also have an "Edit" button), or just text Patti.</p>
       <div class="row">
         <button type="button" class="btn" id="thanks-more">Sign up for something else</button>
         <button type="button" class="btn secondary" id="thanks-cal">See full calendar</button>
@@ -363,7 +363,7 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
           <textarea id="e-note" maxlength="200" placeholder="For example: weekday mornings, or Tuesdays and Thursdays after 3"></textarea>
         </div>
         <p id="errand-error" class="status error" hidden></p>
-        <div class="row"><button type="submit" class="btn" id="e-submit">Count me in</button></div>
+        <div class="row"><button type="submit" class="btn" id="e-submit">Count me in</button><button type="button" class="btn secondary" id="e-cancel" hidden>Cancel</button></div>
       </form>
       <h3>Already offering to help</h3>
       <div class="helpers" id="errand-list"></div>
@@ -392,18 +392,16 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
   // Rides and errands have no calendar: helpers just leave their name and when they're free.
   function slotsForDay(i) {
     var s = [];
-    if (i < 7) s.push({ type: 'meal-lunch', need: 'meals', what: 'Lunch', when: 'Drop off 11:30 AM to 12:30 PM' });
     s.push({ type: 'meal-dinner', need: 'meals', what: 'Dinner', when: 'Drop off 5:00 to 6:30 PM' });
     s.push({ type: 'walk-am', need: 'walks', what: 'Morning walk', when: 'About 8:00 AM' });
-    if (i < 21) s.push({ type: 'walk-mid', need: 'walks', what: 'Midday walk', when: 'About 1:00 PM' });
     s.push({ type: 'walk-pm', need: 'walks', what: 'Evening walk', when: 'About 6:00 PM' });
     return s;
   }
   /* ===== end of settings ===== */
 
   var NEEDS = {
-    meals: { title: 'Bring a meal', short: 'Meals', blurb: 'Lunch and dinner the first week, then dinner each night.', notePrompt: "What you're bringing (optional)" },
-    walks: { title: 'Walk Prince', short: 'Walks', blurb: 'Three walks a day for three weeks, then morning and evening.', notePrompt: 'A note for Patti (optional)' },
+    meals: { title: 'Bring a meal', short: 'Meals', blurb: 'Dinner each night.', notePrompt: "What you're bringing (optional)" },
+    walks: { title: 'Walk Prince', short: 'Walks', blurb: 'A morning walk and an evening walk each day.', notePrompt: 'A note for Patti (optional)' },
     rides: { title: 'Rides and errands', short: 'Rides', blurb: "Let Patti know you can give a ride or run an errand. No calendar, just your name and when you're free.", notePrompt: 'When are you usually free?' }
   };
 
@@ -738,12 +736,26 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
   }
 
   /* ----- rides and errands: a simple list, no calendar ----- */
+  var editingErrand = null; // id of the rides sign-up being edited, if any
   function resetErrandForm() {
+    editingErrand = null;
     document.getElementById('e-name').value = lastName || '';
     document.getElementById('e-note').value = '';
     document.getElementById('errand-error').hidden = true;
     document.getElementById('e-submit').disabled = false;
     document.getElementById('e-submit').textContent = 'Count me in';
+    document.getElementById('e-cancel').hidden = true;
+  }
+  function startErrandEdit(id) {
+    var t = taken[id]; if (!t) return;
+    editingErrand = id;
+    document.getElementById('e-name').value = t.name;
+    document.getElementById('e-note').value = t.note || '';
+    document.getElementById('errand-error').hidden = true;
+    document.getElementById('e-submit').textContent = 'Save changes';
+    document.getElementById('e-cancel').hidden = false;
+    document.getElementById('errand-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('e-name').focus();
   }
   function openErrands() {
     resetErrandForm();
@@ -761,15 +773,20 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
       if (t.note) d.appendChild(el('span', 'note', t.note));
       if (withButtons && mine[id]) {
         var row = el('div', 'row');
+        var ed = el('button', 'btn secondary small', 'Edit');
+        ed.type = 'button';
+        ed.addEventListener('click', function () { startErrandEdit(id); });
+        row.appendChild(ed);
         var rm = el('button', 'btn secondary small', 'Remove your sign-up');
         rm.type = 'button';
-        rm.addEventListener('click', function () { removeMine(id, rm, 'rides and errands'); });
+        rm.addEventListener('click', function () { if (editingErrand === id) resetErrandForm(); removeMine(id, rm, 'rides and errands'); });
         row.appendChild(rm);
         d.appendChild(row);
       }
       box.appendChild(d);
     });
   }
+  document.getElementById('e-cancel').addEventListener('click', function () { resetErrandForm(); });
   document.getElementById('errand-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var name = document.getElementById('e-name').value.trim();
@@ -782,6 +799,7 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
     err.hidden = true;
     var id = 'errand-' + code().slice(1, 13);
     var c = code();
+    var oldId = editingErrand;
     api('POST', { action: 'add', slot: id, date: 'Any day', need: 'Rides and errands', time: 'As available', name: name, note: note, code: c })
       .then(function (res) {
         if (res && res.signups) applyList(res.signups);
@@ -789,6 +807,17 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
           mine[id] = c; lsSet('pp-mine', mine);
           lastName = name; lsSet('pp-name', name);
           resetErrandForm();
+          if (oldId && mine[oldId]) {
+            // Edit = save the new entry, then remove the old one.
+            api('POST', { action: 'remove', slot: oldId, code: mine[oldId] }).then(function (r2) {
+              if (r2 && r2.signups) applyList(r2.signups);
+              if (r2 && r2.ok) { delete mine[oldId]; lsSet('pp-mine', mine); setStatus('Your rides and errands sign-up was updated.'); }
+              else setStatus('Your new details saved, but the old entry is still listed. Please text Patti to remove it.', true);
+              render();
+            }).catch(function () { setStatus('Your new details saved, but the old entry is still listed. Please text Patti to remove it.', true); render(); });
+            window.scrollTo(0, 0);
+            return;
+          }
           document.getElementById('thanks-h').textContent = 'Thank you, ' + name + '!';
           document.getElementById('thanks-summary').textContent = 'You’re on the list for rides and errands. Patti will text you when something comes up.';
           show('thanks');
@@ -809,22 +838,12 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
   /* ----- food notes ----- */
   var RESTAURANTS = [
     {
-      name: "Sam's Kabab Gyro", kind: 'Greek, next to Voodoo Gumbo',
+      name: "Sam's Kabab Gyro", kind: 'Greek, in Bellevue',
       address: '7114 Highway 70 South, Suite 110, Nashville, TN 37221', phone: '615-662-3114',
       fav: 'Her favorite: the gyro and chicken plate with rice, salad, olives and tzatziki sauce.',
       tip: 'Please ask them to leave off the pita bread.',
       links: [
         { label: 'Website', href: 'https://samskababgyrotn.com/' }
-      ]
-    },
-    {
-      name: 'Voodoo Gumbo', kind: 'Cajun, in Bellevue',
-      address: '7114 Highway 70 South, Suite 109, Nashville, TN 37221', phone: '615-902-3166',
-      fav: 'One of her favorites.',
-      tip: 'Gumbo is often thickened with flour, so please ask which dishes are made without wheat.',
-      links: [
-        { label: 'Order online', href: 'https://www.toasttab.com/local/order/voodoo-gumbo-7114-hwy-70s-ste-109', primary: true },
-        { label: 'Website', href: 'https://www.voodoogumbo.biz/' }
       ]
     },
     {
