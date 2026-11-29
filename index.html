@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Help Patti and Prince</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Nunito:wght@800;900&display=swap">
+<style>
+/* Layout: one calm column, big tap targets; a bright blue band up top with both photos, then sign-up and calendar views switched by two big buttons. */
+:root {
+  --blue: #1463e6;
+  --blue-deep: #0a3d8f;
+  --blue-soft: #e3eeff;
+  --bg: #f4f8ff;
+  --card: #ffffff;
+  --ink: #0f2140;
+  --ink-soft: #44587a;
+  --line: #c9d8f2;
+  --open: #1463e6;
+  --open-bg: #e3eeff;
+  --full: #157a3c;
+  --full-bg: #dff3e6;
+  --warn: #9a5b00;
+  --warn-bg: #fff2d9;
+  --on-blue: #ffffff;
+  --font-body: "Open Sans", Verdana, "Segoe UI", Arial, sans-serif;
+  --font-head: "Nunito", "Open Sans", Verdana, "Segoe UI", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --blue: #4d8dff; --blue-deep: #0b2a5e; --blue-soft: #16294d; --bg: #0b1426; --card: #12203a;
+    --ink: #eef3ff; --ink-soft: #b3c3e0; --line: #2a3f66; --open: #8fb6ff; --open-bg: #17305c;
+    --full: #6fd896; --full-bg: #123a25; --warn: #ffc46b; --warn-bg: #3a2a0c; --on-blue: #ffffff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --blue: #4d8dff; --blue-deep: #0b2a5e; --blue-soft: #16294d; --bg: #0b1426; --card: #12203a;
+  --ink: #eef3ff; --ink-soft: #b3c3e0; --line: #2a3f66; --open: #8fb6ff; --open-bg: #17305c;
+  --full: #6fd896; --full-bg: #123a25; --warn: #ffc46b; --warn-bg: #3a2a0c; --on-blue: #ffffff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 19px; line-height: 1.5;
+}
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+a { color: var(--blue); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.25rem; }
+p { margin: 0; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(160deg, #1f74ff 0%, #1463e6 55%, #0f52c4 100%);
+  color: var(--on-blue);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
+  padding-bottom: 28px;
+}
+.hero .wrap { display: grid; gap: 18px; justify-items: center; text-align: center; }
+.photos { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.photo { display: grid; gap: 6px; justify-items: center; font-weight: 700; font-size: 1.05rem; }
+.photo-frame {
+  width: 150px; height: 150px; border-radius: 22px; overflow: hidden;
+  border: 5px solid #ffffff; background: #dbe8ff; display: grid; place-items: center;
+  color: #0a3d8f; font-size: 0.85rem; line-height: 1.25; padding: 10px; text-align: center;
+}
+.photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero h1 { font-size: clamp(2.1rem, 8vw, 3rem); font-weight: 900; letter-spacing: -0.01em; }
+.hero p { font-size: 1.15rem; max-width: 34em; }
+
+/* Main nav */
+.nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; width: 100%; max-width: 560px; }
+.nav button {
+  font: inherit; font-weight: 700; font-size: 1.1rem; min-height: 64px; border-radius: 16px;
+  border: 3px solid #ffffff; background: transparent; color: #ffffff; cursor: pointer; padding: 8px 10px;
+}
+.nav button[aria-pressed="true"] { background: #ffffff; color: #0a3d8f; }
+
+/* Compact header: shown once someone leaves the home screen, so the change is obvious */
+.home-btn {
+  font: inherit; font-weight: 700; font-size: 1.05rem; min-height: 48px; padding: 6px 16px; border-radius: 14px;
+  border: 3px solid #ffffff; background: #ffffff; color: #0a3d8f; cursor: pointer;
+}
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 560px; }
+.hero.compact { padding-top: calc(env(safe-area-inset-top, 0px) + 14px); padding-bottom: 14px; box-shadow: 0 4px 14px rgba(10, 61, 143, 0.25); }
+.hero.compact .wrap { gap: 12px; }
+.hero.compact .photos, .hero.compact .intro { display: none; }
+.hero.compact h1 { font-size: 1.45rem; text-align: left; }
+.hero.compact .nav button { min-height: 52px; font-size: 1rem; }
+.hero:not(.compact) .hero-top { justify-content: center; }
+
+main { padding-block: 24px 48px; }
+.stack { display: grid; gap: 18px; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 18px; }
+.muted { color: var(--ink-soft); }
+.banner { border-radius: 14px; padding: 12px 16px; background: var(--warn-bg); color: var(--warn); font-weight: 700; }
+.status { border-radius: 14px; padding: 12px 16px; background: var(--blue-soft); color: var(--ink); }
+.status.error { background: var(--warn-bg); color: var(--warn); }
+
+.btn {
+  font: inherit; font-weight: 700; min-height: 56px; padding: 10px 20px; border-radius: 14px; cursor: pointer;
+  border: 3px solid var(--blue); background: var(--blue); color: #ffffff; font-size: 1.05rem;
+}
+.btn.secondary { background: transparent; color: var(--blue); }
+.btn.small { min-height: 48px; padding: 6px 14px; font-size: 1rem; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.back { font: inherit; font-weight: 700; background: none; border: 0; color: var(--blue); cursor: pointer; padding: 8px 0; font-size: 1.05rem; text-decoration: underline; min-height: 48px; }
+
+/* Need choices */
+.needs { display: grid; gap: 14px; }
+.need {
+  text-align: left; font: inherit; color: var(--ink); background: var(--card); cursor: pointer;
+  border: 3px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 4px;
+}
+.need:hover, .need:focus-visible { border-color: var(--blue); }
+.need .title { font-family: var(--font-head); font-size: 1.4rem; font-weight: 900; color: var(--blue); }
+.need .count { font-weight: 700; }
+
+/* Month grid: Dec 7 to Jan 3 is exactly four Monday-to-Sunday weeks */
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.dow { text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.04em; text-transform: uppercase; }
+.day {
+  font: inherit; color: var(--ink); cursor: pointer; border-radius: 12px; border: 2px solid var(--line);
+  background: var(--card); min-height: 78px; padding: 6px 4px; display: grid; align-content: start; justify-items: center; gap: 2px;
+}
+.day .num { font-weight: 700; font-size: 1.15rem; }
+.day .mon { font-size: 0.72rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+.day .tag { font-size: 0.78rem; font-weight: 700; line-height: 1.2; text-align: center; }
+.day.open { background: var(--open-bg); border-color: var(--open); }
+.day.open .tag { color: var(--open); }
+.day.full { background: var(--full-bg); border-color: var(--full); }
+.day.full .tag { color: var(--full); }
+.day .bars { display: grid; gap: 2px; width: 100%; }
+.day .bar { font-size: 0.72rem; font-weight: 700; border-radius: 6px; padding: 0 2px; text-align: center; }
+.bar.open { background: var(--open-bg); color: var(--open); }
+.bar.full { background: var(--full-bg); color: var(--full); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.95rem; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 18px; height: 18px; border-radius: 5px; border: 2px solid; display: inline-block; }
+.swatch.open { background: var(--open-bg); border-color: var(--open); }
+.swatch.full { background: var(--full-bg); border-color: var(--full); }
+
+/* Three-day view */
+.days3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) { .days3 { grid-template-columns: 1fr; } }
+.dcol { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.dhead { font-family: var(--font-head); font-weight: 900; font-size: 1.2rem; padding-bottom: 6px; border-bottom: 3px solid var(--blue); }
+.slot { border-radius: 14px; border: 2px solid var(--line); padding: 12px; display: grid; gap: 6px; background: var(--card); min-width: 0; }
+.slot.open { border-color: var(--open); }
+.slot.full { border-color: var(--full); background: var(--full-bg); }
+.slot .what { font-weight: 700; }
+.slot .when { color: var(--ink-soft); font-size: 0.95rem; }
+.slot .who { font-weight: 700; color: var(--full); overflow-wrap: anywhere; }
+.slot .note { font-size: 0.95rem; overflow-wrap: anywhere; }
+.kind { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+.pager { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* Form */
+label { font-weight: 700; display: block; margin-bottom: 6px; }
+input[type="text"], textarea {
+  font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line);
+  background: var(--card); color: var(--ink); min-height: 56px;
+}
+textarea { min-height: 96px; resize: vertical; }
+input:focus, textarea:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px var(--blue-soft); }
+.summary { background: var(--blue-soft); border-radius: 14px; padding: 14px; font-weight: 700; }
+
+/* Food notes */
+.food h3 { color: var(--blue); }
+.list { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.no { font-weight: 700; color: var(--warn); }
+.rest { display: grid; gap: 8px; border-top: 2px solid var(--line); padding-top: 14px; }
+.rest:first-of-type { border-top: 0; padding-top: 0; }
+.rest .name { font-family: var(--font-head); font-weight: 900; font-size: 1.2rem; }
+.rest .tip { background: var(--blue-soft); border-radius: 10px; padding: 8px 12px; font-size: 0.98rem; }
+.links { display: flex; gap: 10px; flex-wrap: wrap; }
+.links a { font-weight: 700; min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid var(--blue); border-radius: 12px; text-decoration: none; }
+.links a.primary { background: var(--blue); color: #ffffff; }
+.address { font-size: 1.15rem; font-weight: 700; }
+
+.food-short { display: grid; gap: 8px; }
+.food-short .no { font-size: 1.05rem; }
+details.rests > summary { cursor: pointer; font-weight: 700; color: var(--blue); min-height: 48px; display: flex; align-items: center; font-size: 1.05rem; text-decoration: underline; text-underline-offset: 3px; }
+details.rests[open] > summary { margin-bottom: 10px; }
+.helpers { display: grid; gap: 10px; }
+.helper { border: 2px solid var(--full); background: var(--full-bg); border-radius: 14px; padding: 12px; display: grid; gap: 4px; }
+.helper .who { font-weight: 700; color: var(--full); overflow-wrap: anywhere; }
+.helper .note { color: var(--ink-soft); overflow-wrap: anywhere; }
+.reminder { background: var(--warn-bg); color: var(--warn); border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text-align: center; }
+
+@media (max-width: 420px) {
+  body { font-size: 18px; }
+  .photo-frame { width: 132px; height: 132px; }
+  .day { min-height: 70px; padding: 4px 2px; }
+  .day .tag { font-size: 0.7rem; }
+  .day .bar { font-size: 0.66rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .need, .day { transition: border-color 0.15s, background-color 0.15s; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="photos">
+      <figure class="photo" style="margin:0">
+        <div class="photo-frame"><img src="patti.jpg" alt="Patti" data-fallback="Patti's photo goes here"></div>
+        <figcaption>Patti</figcaption>
+      </figure>
+      <figure class="photo" style="margin:0">
+        <div class="photo-frame"><img src="prince.jpg" alt="Prince, Patti's dog" data-fallback="Prince's photo goes here"></div>
+        <figcaption>Prince</figcaption>
+      </figure>
+    </div>
+    <div class="hero-top">
+      <h1>Help Patti and Prince</h1>
+      <button type="button" class="home-btn" id="nav-home" hidden>&larr; Home</button>
+    </div>
+    <p class="intro">Patti has surgery on Monday, December 7. For the first few weeks she won't be able to get around much. Here's how friends and neighbors can pitch in.</p>
+    <div class="nav" role="group" aria-label="Choose a view">
+      <button type="button" id="nav-signup" aria-pressed="true">Sign up to help</button>
+      <button type="button" id="nav-calendar" aria-pressed="false">See full calendar</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stack">
+    <div id="preview-banner" class="banner" hidden>Preview only. Sign-ups are saved on this device until the Google Sheet is connected.</div>
+    <div id="status" class="status" role="status" hidden></div>
+
+    <!-- SIGN UP: step 1, choose a need -->
+    <section id="v-needs" class="stack" aria-labelledby="needs-h">
+      <h2 id="needs-h">What would you like to help with?</h2>
+      <div class="needs" id="needs"></div>
+      <div class="card stack">
+        <h3>Patti's address</h3>
+        <p class="address" id="addr">6324 Sweetgum Lane, Nashville, TN 37221</p>
+        <div class="links">
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=6324+Sweetgum+Lane+Nashville+TN+37221" target="_blank" rel="noopener">Open in Maps</a>
+          <button type="button" class="btn secondary small" id="copy-addr">Copy address</button>
+        </div>
+        <p class="muted">Please text Patti before you come by. Groceries and cleaning are already covered.</p>
+      </div>
+    </section>
+
+    <!-- SIGN UP: step 2, month view for one need -->
+    <section id="v-month" class="stack" hidden aria-labelledby="month-h">
+      <button type="button" class="back" data-go="needs">&larr; Back to all ways to help</button>
+      <h2 id="month-h"></h2>
+      <p class="muted" id="month-sub"></p>
+      <div id="month-food" class="card food food-short" hidden></div>
+      <div class="legend">
+        <span class="key"><span class="swatch open"></span> Help still needed</span>
+        <span class="key"><span class="swatch full"></span> All covered</span>
+      </div>
+      <p>Tap a day to see the times and sign up.</p>
+      <div class="month" id="month-grid"></div>
+    </section>
+
+    <!-- Three-day view, used by sign-up and by the calendar -->
+    <section id="v-three" class="stack" hidden aria-labelledby="three-h">
+      <button type="button" class="back" id="three-back">&larr; Back to the month</button>
+      <h2 id="three-h"></h2>
+      <div class="pager">
+        <button type="button" class="btn secondary small" id="prev3">&larr; Earlier days</button>
+        <button type="button" class="btn secondary small" id="next3">Later days &rarr;</button>
+      </div>
+      <div class="days3" id="days3"></div>
+    </section>
+
+    <!-- Sign-up form -->
+    <section id="v-form" class="stack" hidden aria-labelledby="form-h">
+      <button type="button" class="back" id="form-back">&larr; Back</button>
+      <h2 id="form-h">Sign up</h2>
+      <p class="summary" id="form-summary"></p>
+      <p class="reminder" id="form-reminder" hidden>Reminder: no eggs, no gluten, and no wheat, even if the label says gluten-free.</p>
+      <form id="signup-form" class="stack" novalidate>
+        <div>
+          <label for="f-name">Your name</label>
+          <input type="text" id="f-name" autocomplete="name" maxlength="60" required>
+        </div>
+        <div>
+          <label for="f-note" id="f-note-label">A note for Patti (optional)</label>
+          <textarea id="f-note" maxlength="200"></textarea>
+        </div>
+        <p id="form-error" class="status error" hidden></p>
+        <div class="row">
+          <button type="submit" class="btn" id="f-submit">Sign me up</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Thank you -->
+    <section id="v-thanks" class="stack" hidden aria-labelledby="thanks-h">
+      <h2 id="thanks-h">Thank you!</h2>
+      <p class="summary" id="thanks-summary"></p>
+      <p>Patti's address is <strong>6324 Sweetgum Lane, Nashville, TN 37221</strong>. Please text her before you come by.</p>
+      <p class="muted">Plans change? Come back to this page on this same phone or computer and tap "Remove your sign-up" and pick a new spot, or just text Patti.</p>
+      <div class="row">
+        <button type="button" class="btn" id="thanks-more">Sign up for something else</button>
+        <button type="button" class="btn secondary" id="thanks-cal">See full calendar</button>
+      </div>
+    </section>
+
+    <!-- CALENDAR: month view of everything -->
+    <section id="v-calendar" class="stack" hidden aria-labelledby="cal-h">
+      <h2 id="cal-h">Full calendar, December 7 to January 3</h2>
+      <div class="legend">
+        <span class="key"><span class="swatch open"></span> Help still needed</span>
+        <span class="key"><span class="swatch full"></span> All covered</span>
+      </div>
+      <p>Each day shows meals and dog walks. Tap a day to see names.</p>
+      <div class="month" id="cal-grid"></div>
+      <h3>Ready to help with rides and errands</h3>
+      <div class="helpers" id="cal-errand-list"></div>
+    </section>
+
+    <!-- RIDES AND ERRANDS: no calendar, just names and availability -->
+    <section id="v-errands" class="stack" hidden aria-labelledby="errands-h">
+      <button type="button" class="back" data-go="needs">&larr; Back to all ways to help</button>
+      <h2 id="errands-h">Rides and errands</h2>
+      <p>Patti can't drive for about the first week, and she may need a ride to the doctor or a quick errand now and then. If you can help, leave your name and when you're usually free. Patti will text you when something comes up.</p>
+      <form id="errand-form" class="card stack" novalidate>
+        <div>
+          <label for="e-name">Your name</label>
+          <input type="text" id="e-name" autocomplete="name" maxlength="60" required>
+        </div>
+        <div>
+          <label for="e-note">When are you usually free?</label>
+          <textarea id="e-note" maxlength="200" placeholder="For example: weekday mornings, or Tuesdays and Thursdays after 3"></textarea>
+        </div>
+        <p id="errand-error" class="status error" hidden></p>
+        <div class="row"><button type="submit" class="btn" id="e-submit">Count me in</button></div>
+      </form>
+      <h3>Already offering to help</h3>
+      <div class="helpers" id="errand-list"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>Questions? Text Patti. This page updates as people sign up.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== SETTINGS: edit here ===== */
+  // Paste the web app URL from Google Apps Script between the quotes.
+  // Leave it empty to try the page in preview mode.
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwttQPi7ZhxCC_bE9k7d_dPyVmOD3cpCN2qikF-Sqef3l_W1_Be0i4nKaNMOS64MRWkaQ/exec';
+
+  // First day and number of days (Dec 7, 2026 through Jan 3, 2027).
+  var START = { y: 2026, m: 12, d: 7 };
+  var DAYS = 28;
+
+  // What is needed on each day. i is the day number, 0 = Dec 7.
+  // Rides and errands have no calendar: helpers just leave their name and when they're free.
+  function slotsForDay(i) {
+    var s = [];
+    if (i < 7) s.push({ type: 'meal-lunch', need: 'meals', what: 'Lunch', when: 'Drop off 11:30 AM to 12:30 PM' });
+    s.push({ type: 'meal-dinner', need: 'meals', what: 'Dinner', when: 'Drop off 5:00 to 6:30 PM' });
+    s.push({ type: 'walk-am', need: 'walks', what: 'Morning walk', when: 'About 8:00 AM' });
+    if (i < 21) s.push({ type: 'walk-mid', need: 'walks', what: 'Midday walk', when: 'About 1:00 PM' });
+    s.push({ type: 'walk-pm', need: 'walks', what: 'Evening walk', when: 'About 6:00 PM' });
+    return s;
+  }
+  /* ===== end of settings ===== */
+
+  var NEEDS = {
+    meals: { title: 'Bring a meal', short: 'Meals', blurb: 'Lunch and dinner the first week, then dinner each night.', notePrompt: "What you're bringing (optional)" },
+    walks: { title: 'Walk Prince', short: 'Walks', blurb: 'Three walks a day for three weeks, then morning and evening.', notePrompt: 'A note for Patti (optional)' },
+    rides: { title: 'Rides and errands', short: 'Rides', blurb: "Let Patti know you can give a ride or run an errand. No calendar, just your name and when you're free.", notePrompt: 'When are you usually free?' }
+  };
+
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var MON_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  var WD_SHORT = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  /* ----- dates, built from plain numbers so time zones never shift a day ----- */
+  var days = [];
+  (function buildDays() {
+    var dt = new Date(START.y, START.m - 1, START.d, 12, 0, 0);
+    for (var i = 0; i < DAYS; i++) {
+      var y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+      var iso = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      days.push({
+        i: i, iso: iso, y: y, m: m, d: d, wd: i % 7,
+        long: WEEKDAYS[i % 7] + ', ' + MONTHS[m - 1] + ' ' + d,
+        short: WD_SHORT[i % 7] + ' ' + MON_SHORT[m - 1] + ' ' + d,
+        slots: slotsForDay(i).map(function (s) { s.id = iso + '_' + s.type; s.day = i; return s; })
+      });
+      dt.setDate(dt.getDate() + 1);
+    }
+  })();
+  var slotIndex = {};
+  days.forEach(function (day) { day.slots.forEach(function (s) { slotIndex[s.id] = s; }); });
+
+  /* ----- safe storage for this device ----- */
+  function lsGet(k, dflt) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+  var mine = lsGet('pp-mine', {}); // slotId -> remove code
+  var lastName = lsGet('pp-name', '');
+
+  /* ----- backend: Google Apps Script, or local preview ----- */
+  var PREVIEW = !SCRIPT_URL;
+  var taken = {}; // slotId -> {name, note}
+
+  function applyList(list) {
+    taken = {};
+    (list || []).forEach(function (r) { if (r && r.slot && r.name) taken[r.slot] = { name: r.name, note: r.note || '' }; });
+  }
+
+  function api(method, body) {
+    if (PREVIEW) {
+      var store = lsGet('pp-preview', []);
+      if (method === 'POST') {
+        var idx = store.findIndex(function (r) { return r.slot === body.slot; });
+        if (body.action === 'add') {
+          if (idx >= 0) return Promise.resolve({ ok: false, error: 'taken', signups: store });
+          store.push({ slot: body.slot, name: body.name, note: body.note, code: body.code });
+        } else if (body.action === 'remove' && idx >= 0) {
+          if (store[idx].code !== body.code) return Promise.resolve({ ok: false, error: 'not_yours' });
+          store.splice(idx, 1);
+        }
+        lsSet('pp-preview', store);
+      }
+      return Promise.resolve({ ok: true, signups: store.map(function (r) { return { slot: r.slot, name: r.name, note: r.note }; }) });
+    }
+    var opts = method === 'POST'
+      ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' }
+      : { method: 'GET', redirect: 'follow', cache: 'no-store' };
+    var url = method === 'GET' ? SCRIPT_URL + (SCRIPT_URL.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now() : SCRIPT_URL;
+    return fetch(url, opts).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  var statusEl = document.getElementById('status');
+  function setStatus(msg, isError) {
+    if (!msg) { statusEl.hidden = true; return; }
+    statusEl.hidden = false;
+    statusEl.className = 'status' + (isError ? ' error' : '');
+    statusEl.textContent = msg;
+  }
+
+  var loadedOnce = false;
+  function refresh(quiet) {
+    if (!quiet && !loadedOnce) setStatus('Loading the latest sign-ups...');
+    return api('GET').then(function (res) {
+      if (!res || !res.ok) throw new Error('bad response');
+      applyList(res.signups);
+      loadedOnce = true;
+      setStatus('');
+      render();
+    }).catch(function () {
+      if (!loadedOnce) setStatus("We couldn't load the sign-ups. Check your connection, then reload the page.", true);
+    });
+  }
+
+  /* ----- counts ----- */
+  function openCount(day, need) {
+    return day.slots.filter(function (s) { return (!need || s.need === need) && !taken[s.id]; }).length;
+  }
+  function totalCount(day, need) {
+    return day.slots.filter(function (s) { return !need || s.need === need; }).length;
+  }
+  function openTotal(need) {
+    return days.reduce(function (n, d) { return n + openCount(d, need); }, 0);
+  }
+  function errandIds() {
+    return Object.keys(taken).filter(function (id) { return id.indexOf('errand-') === 0; });
+  }
+
+  /* ----- helpers ----- */
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  /* ----- views ----- */
+  var views = ['needs', 'month', 'three', 'form', 'thanks', 'calendar', 'errands'];
+  var state = { view: 'needs', need: null, start: 0, from: 'month', slot: null };
+
+  function show(view) {
+    state.view = view;
+    views.forEach(function (v) { document.getElementById('v-' + v).hidden = v !== view; });
+    var cal = view === 'calendar' || (view === 'three' && state.from === 'calendar');
+    document.getElementById('nav-signup').setAttribute('aria-pressed', cal ? 'false' : 'true');
+    document.getElementById('nav-calendar').setAttribute('aria-pressed', cal ? 'true' : 'false');
+    var home = view === 'needs';
+    document.querySelector('.hero').classList.toggle('compact', !home);
+    document.getElementById('nav-home').hidden = home;
+    window.scrollTo(0, 0);
+    var hash = view === 'calendar' ? '#calendar' : '#signup';
+    if (location.hash !== hash) { try { history.replaceState(null, '', hash); } catch (e) { /* ignore */ } }
+    render();
+  }
+
+  function render() {
+    if (state.view === 'needs') renderNeeds();
+    if (state.view === 'month') renderMonth();
+    if (state.view === 'three') renderThree();
+    if (state.view === 'calendar') { renderCalendar(); renderErrandList(document.getElementById('cal-errand-list'), false); }
+    if (state.view === 'errands') renderErrandList(document.getElementById('errand-list'), true);
+  }
+
+  function renderNeeds() {
+    var box = document.getElementById('needs');
+    clear(box);
+    Object.keys(NEEDS).forEach(function (key) {
+      var n = NEEDS[key];
+      var b = el('button', 'need');
+      b.type = 'button';
+      b.appendChild(el('span', 'title', n.title));
+      b.appendChild(el('span', '', n.blurb));
+      if (key === 'rides') {
+        var nh = errandIds().length;
+        b.appendChild(el('span', 'count', loadedOnce ? (nh ? nh + (nh === 1 ? ' person has' : ' people have') + ' offered so far' : 'Be the first to offer') : ' '));
+        b.addEventListener('click', function () { openErrands(); });
+      } else {
+        var open = openTotal(key);
+        b.appendChild(el('span', 'count', loadedOnce ? (open ? open + ' open spots' : 'All covered. Thank you!') : ' '));
+        b.addEventListener('click', function () { state.need = key; show('month'); window.scrollTo(0, 0); });
+      }
+      box.appendChild(b);
+    });
+  }
+
+  function monthGrid(grid, dayContent, onPick) {
+    clear(grid);
+    WD_SHORT.forEach(function (w) { grid.appendChild(el('div', 'dow', w)); });
+    days.forEach(function (day) {
+      var b = el('button', 'day');
+      b.type = 'button';
+      var showMonth = day.i === 0 || day.d === 1;
+      b.appendChild(el('span', 'mon', showMonth ? MON_SHORT[day.m - 1] : ' '));
+      b.appendChild(el('span', 'num', String(day.d)));
+      dayContent(day, b);
+      b.addEventListener('click', function () { onPick(day.i); });
+      grid.appendChild(b);
+    });
+  }
+
+  function renderMonth() {
+    var n = NEEDS[state.need];
+    document.getElementById('month-h').textContent = n.title;
+    document.getElementById('month-sub').textContent = n.blurb;
+    monthGrid(document.getElementById('month-grid'), function (day, b) {
+      var total = totalCount(day, state.need);
+      var open = openCount(day, state.need);
+      if (!total) { b.appendChild(el('span', 'tag', '')); b.disabled = true; b.style.opacity = '0.45'; b.setAttribute('aria-label', day.long + ', nothing needed'); return; }
+      b.classList.add(open ? 'open' : 'full');
+      var tag = open ? open + ' open' : 'Covered';
+      b.appendChild(el('span', 'tag', tag));
+      b.setAttribute('aria-label', day.long + ', ' + (open ? open + ' of ' + total + ' still open' : 'all covered'));
+    }, function (i) { state.start = Math.min(i, DAYS - 3); state.from = 'month'; show('three'); window.scrollTo(0, 0); });
+    var food = document.getElementById('month-food');
+    if (state.need === 'meals') { food.hidden = false; renderFood(food); } else { food.hidden = true; }
+  }
+
+  function renderCalendar() {
+    monthGrid(document.getElementById('cal-grid'), function (day, b) {
+      var bars = el('span', 'bars');
+      var label = [day.long];
+      ['meals', 'walks'].forEach(function (key) {
+        var total = totalCount(day, key);
+        if (!total) return;
+        var filled = total - openCount(day, key);
+        var cls = filled === total ? 'full' : 'open';
+        bars.appendChild(el('span', 'bar ' + cls, NEEDS[key].short + ' ' + filled + '/' + total));
+        label.push(NEEDS[key].short + ' ' + filled + ' of ' + total + ' covered');
+      });
+      b.appendChild(bars);
+      b.classList.add(openCount(day) ? 'open' : 'full');
+      b.setAttribute('aria-label', label.join(', '));
+    }, function (i) { state.start = Math.min(i, DAYS - 3); state.from = 'calendar'; show('three'); window.scrollTo(0, 0); });
+  }
+
+  function renderThree() {
+    var need = state.from === 'calendar' ? null : state.need;
+    var first = days[state.start], last = days[Math.min(state.start + 2, DAYS - 1)];
+    document.getElementById('three-h').textContent = (need ? NEEDS[need].title + ': ' : 'Who’s helping: ') + first.short + ' to ' + last.short;
+    document.getElementById('three-back').textContent = state.from === 'calendar' ? '← Back to the calendar' : '← Back to the month';
+    document.getElementById('prev3').disabled = state.start === 0;
+    document.getElementById('next3').disabled = state.start + 3 >= DAYS;
+    var box = document.getElementById('days3');
+    clear(box);
+    for (var k = state.start; k < Math.min(state.start + 3, DAYS); k++) {
+      var day = days[k];
+      var col = el('div', 'dcol');
+      col.appendChild(el('div', 'dhead', day.long));
+      var list = day.slots.filter(function (s) { return !need || s.need === need; });
+      if (!list.length) col.appendChild(el('p', 'muted', 'Nothing needed this day.'));
+      list.forEach(function (s) { col.appendChild(slotCard(s, !need)); });
+      box.appendChild(col);
+    }
+  }
+
+  function slotCard(s, showKind) {
+    var t = taken[s.id];
+    var c = el('div', 'slot ' + (t ? 'full' : 'open'));
+    if (showKind) c.appendChild(el('span', 'kind', NEEDS[s.need].short));
+    c.appendChild(el('span', 'what', s.what));
+    c.appendChild(el('span', 'when', s.when));
+    if (t) {
+      c.appendChild(el('span', 'who', t.name));
+      if (t.note) c.appendChild(el('span', 'note', t.note));
+      if (mine[s.id]) {
+        var rm = el('button', 'btn secondary small', 'Remove your sign-up');
+        rm.type = 'button';
+        rm.addEventListener('click', function () { removeMine(s.id, rm, s.what + ' on ' + days[s.day].long); });
+        c.appendChild(rm);
+      }
+    } else {
+      var b = el('button', 'btn small', 'Sign up');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Sign up for ' + s.what + ', ' + days[s.day].long);
+      b.addEventListener('click', function () { openForm(s); });
+      c.appendChild(b);
+    }
+    return c;
+  }
+
+  function describe(s) { return s.what + ' on ' + days[s.day].long + '. ' + s.when; }
+
+  function openForm(s) {
+    state.slot = s;
+    document.getElementById('form-summary').textContent = describe(s);
+    document.getElementById('form-reminder').hidden = s.need !== 'meals';
+    document.getElementById('f-note-label').textContent = NEEDS[s.need].notePrompt;
+    document.getElementById('f-name').value = lastName || '';
+    document.getElementById('f-note').value = '';
+    document.getElementById('form-error').hidden = true;
+    document.getElementById('f-submit').disabled = false;
+    document.getElementById('f-submit').textContent = 'Sign me up';
+    show('form');
+    window.scrollTo(0, 0);
+    setTimeout(function () { document.getElementById('f-name').focus(); }, 50);
+  }
+
+  function code() {
+    var a = new Uint8Array(12);
+    try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 12; i++) a[i] = Math.floor(Math.random() * 256); }
+    return 'c' + Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
+
+  document.getElementById('signup-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var s = state.slot;
+    var name = document.getElementById('f-name').value.trim();
+    var note = document.getElementById('f-note').value.trim();
+    var err = document.getElementById('form-error');
+    if (!name) { err.hidden = false; err.textContent = 'Please type your name so Patti knows who is coming.'; document.getElementById('f-name').focus(); return; }
+    var btn = document.getElementById('f-submit');
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Saving...';
+    err.hidden = true;
+    var c = code();
+    api('POST', { action: 'add', slot: s.id, date: days[s.day].long, need: NEEDS[s.need].title, time: s.what + ', ' + s.when, name: name, note: note, code: c })
+      .then(function (res) {
+        if (res && res.signups) applyList(res.signups);
+        if (res && res.ok) {
+          mine[s.id] = c; lsSet('pp-mine', mine);
+          lastName = name; lsSet('pp-name', name);
+          document.getElementById('thanks-h').textContent = 'Thank you, ' + name + '!';
+          document.getElementById('thanks-summary').textContent = 'You’re signed up for ' + describe(s);
+          show('thanks');
+          window.scrollTo(0, 0);
+          return;
+        }
+        btn.disabled = false; btn.textContent = label;
+        err.hidden = false;
+        err.textContent = res && res.error === 'taken'
+          ? 'Someone just took this spot. Tap Back to pick another one.'
+          : 'That didn’t save. Please try again in a minute.';
+      })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = label;
+        err.hidden = false;
+        err.textContent = 'That didn’t save. Check your connection and try again.';
+      });
+  });
+
+  function removeMine(id, btn, what) {
+    btn.disabled = true; btn.textContent = 'Removing...';
+    api('POST', { action: 'remove', slot: id, code: mine[id] })
+      .then(function (res) {
+        if (res && res.signups) applyList(res.signups);
+        if (res && res.ok) {
+          delete mine[id]; lsSet('pp-mine', mine);
+          setStatus('Your sign-up for ' + what + ' was removed.');
+          window.scrollTo(0, 0);
+        }
+        else setStatus('That didn’t work. Please text Patti and she can take your name off.', true);
+        render();
+      })
+      .catch(function () { setStatus('That didn’t work. Check your connection and try again.', true); render(); });
+  }
+
+  /* ----- rides and errands: a simple list, no calendar ----- */
+  function resetErrandForm() {
+    document.getElementById('e-name').value = lastName || '';
+    document.getElementById('e-note').value = '';
+    document.getElementById('errand-error').hidden = true;
+    document.getElementById('e-submit').disabled = false;
+    document.getElementById('e-submit').textContent = 'Count me in';
+  }
+  function openErrands() {
+    resetErrandForm();
+    show('errands');
+    window.scrollTo(0, 0);
+  }
+  function renderErrandList(box, withButtons) {
+    clear(box);
+    var ids = errandIds();
+    if (!ids.length) { box.appendChild(el('p', 'muted', loadedOnce ? 'No one yet. You could be the first.' : ' ')); return; }
+    ids.forEach(function (id) {
+      var t = taken[id];
+      var d = el('div', 'helper');
+      d.appendChild(el('span', 'who', t.name));
+      if (t.note) d.appendChild(el('span', 'note', t.note));
+      if (withButtons && mine[id]) {
+        var row = el('div', 'row');
+        var rm = el('button', 'btn secondary small', 'Remove your sign-up');
+        rm.type = 'button';
+        rm.addEventListener('click', function () { removeMine(id, rm, 'rides and errands'); });
+        row.appendChild(rm);
+        d.appendChild(row);
+      }
+      box.appendChild(d);
+    });
+  }
+  document.getElementById('errand-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var name = document.getElementById('e-name').value.trim();
+    var note = document.getElementById('e-note').value.trim();
+    var err = document.getElementById('errand-error');
+    if (!name) { err.hidden = false; err.textContent = 'Please type your name so Patti knows who to text.'; document.getElementById('e-name').focus(); return; }
+    var btn = document.getElementById('e-submit');
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Saving...';
+    err.hidden = true;
+    var id = 'errand-' + code().slice(1, 13);
+    var c = code();
+    api('POST', { action: 'add', slot: id, date: 'Any day', need: 'Rides and errands', time: 'As available', name: name, note: note, code: c })
+      .then(function (res) {
+        if (res && res.signups) applyList(res.signups);
+        if (res && res.ok) {
+          mine[id] = c; lsSet('pp-mine', mine);
+          lastName = name; lsSet('pp-name', name);
+          resetErrandForm();
+          document.getElementById('thanks-h').textContent = 'Thank you, ' + name + '!';
+          document.getElementById('thanks-summary').textContent = 'You’re on the list for rides and errands. Patti will text you when something comes up.';
+          show('thanks');
+          window.scrollTo(0, 0);
+          return;
+        }
+        btn.disabled = false; btn.textContent = label;
+        err.hidden = false;
+        err.textContent = 'That didn’t save. Please try again in a minute.';
+      })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = label;
+        err.hidden = false;
+        err.textContent = 'That didn’t save. Check your connection and try again.';
+      });
+  });
+
+  /* ----- food notes ----- */
+  var RESTAURANTS = [
+    {
+      name: "Sam's Kabab Gyro", kind: 'Greek, next to Voodoo Gumbo',
+      address: '7114 Highway 70 South, Suite 110, Nashville, TN 37221', phone: '615-662-3114',
+      fav: 'Her favorite: the gyro and chicken plate with rice, salad, olives and tzatziki sauce.',
+      tip: 'Please ask them to leave off the pita bread.',
+      links: [
+        { label: 'Website', href: 'https://samskababgyrotn.com/' }
+      ]
+    },
+    {
+      name: 'Voodoo Gumbo', kind: 'Cajun, in Bellevue',
+      address: '7114 Highway 70 South, Suite 109, Nashville, TN 37221', phone: '615-902-3166',
+      fav: 'One of her favorites.',
+      tip: 'Gumbo is often thickened with flour, so please ask which dishes are made without wheat.',
+      links: [
+        { label: 'Order online', href: 'https://www.toasttab.com/local/order/voodoo-gumbo-7114-hwy-70s-ste-109', primary: true },
+        { label: 'Website', href: 'https://www.voodoogumbo.biz/' }
+      ]
+    },
+    {
+      name: "Rippy's Table and Tavern", kind: 'Barbecue, owned by a neighbor',
+      address: '8058 Highway 100, Nashville, TN 37221', phone: '615-866-9919',
+      fav: 'She loves their barbecue.',
+      tip: 'Please skip the bun and any bread.',
+      links: [
+        { label: 'Order online', href: 'https://rippysbellevue.hrpos.heartland.us/', primary: true },
+        { label: 'Website', href: 'https://rippystableandtavern.com/' }
+      ]
+    },
+    {
+      name: 'Cracker Barrel (Charlotte Pike)', kind: 'Southern home cooking',
+      address: '6941 Charlotte Pike, Nashville, TN 37209', phone: '615-356-5229',
+      fav: 'Her favorites: grilled chicken tenders or the country ham, with pinto beans, green beans, fried apples or carrots.',
+      tip: 'Please skip the biscuits and cornbread.',
+      links: [
+        { label: 'Order to-go', href: 'https://www.crackerbarrel.com/products-and-services/curbside-and-pickup', primary: true },
+        { label: 'Store page', href: 'https://www.crackerbarrel.com/locations/states/tn/nashville/34' }
+      ]
+    }
+  ];
+
+  function renderFood(box) {
+    clear(box);
+    box.appendChild(el('h3', '', 'Before you cook or order'));
+    var no = el('p', 'no');
+    no.appendChild(el('strong', '', 'Patti cannot eat: '));
+    no.appendChild(document.createTextNode('eggs or egg whites, gluten, or wheat in any form, even if the label says gluten-free.'));
+    box.appendChild(no);
+    var yes = el('p', '');
+    yes.appendChild(el('strong', '', 'She enjoys: '));
+    yes.appendChild(document.createTextNode('chicken, ham, barbecue, potatoes, pinto beans, green beans, fried apples and carrots. Mild spice only. Mexican food only with corn tortillas.'));
+    box.appendChild(yes);
+    var det = el('details', 'rests');
+    det.appendChild(el('summary', '', 'Click here for links to her favorite restaurants'));
+    box.appendChild(det);
+    RESTAURANTS.forEach(function (r) {
+      var d = el('div', 'rest');
+      d.appendChild(el('div', 'name', r.name));
+      d.appendChild(el('div', 'muted', r.kind));
+      d.appendChild(el('div', '', r.fav));
+      d.appendChild(el('div', 'tip', r.tip));
+      d.appendChild(el('div', '', r.address));
+      var ph = el('div', '');
+      ph.appendChild(document.createTextNode('Phone: '));
+      var a = el('a', '', r.phone);
+      a.href = 'tel:+1' + r.phone.replace(/\D/g, '');
+      ph.appendChild(a);
+      d.appendChild(ph);
+      var links = el('div', 'links');
+      r.links.forEach(function (l) {
+        var x = el('a', l.primary ? 'primary' : '', l.label);
+        x.href = l.href; x.target = '_blank'; x.rel = 'noopener';
+        links.appendChild(x);
+      });
+      var m = el('a', '', 'Map');
+      m.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.name.replace(/\s*\(.*\)/, '') + ' ' + r.address);
+      m.target = '_blank'; m.rel = 'noopener';
+      links.appendChild(m);
+      d.appendChild(links);
+      det.appendChild(d);
+    });
+  }
+
+  /* ----- wiring ----- */
+  document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+    function fallback() {
+      var frame = img.parentNode;
+      if (!frame || !frame.contains(img)) return;
+      frame.textContent = img.getAttribute('data-fallback');
+    }
+    img.addEventListener('error', fallback);
+    if (img.complete && img.naturalWidth === 0) fallback();
+  });
+
+  document.getElementById('nav-signup').addEventListener('click', function () { show('needs'); });
+  document.getElementById('nav-home').addEventListener('click', function () { show('needs'); });
+  document.getElementById('nav-calendar').addEventListener('click', function () { show('calendar'); });
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-go')); window.scrollTo(0, 0); }); });
+  document.getElementById('three-back').addEventListener('click', function () { show(state.from === 'calendar' ? 'calendar' : 'month'); });
+  document.getElementById('prev3').addEventListener('click', function () { state.start = Math.max(0, state.start - 3); renderThree(); });
+  document.getElementById('next3').addEventListener('click', function () { state.start = Math.min(DAYS - 3, state.start + 3); renderThree(); });
+  document.getElementById('form-back').addEventListener('click', function () { show('three'); });
+  document.getElementById('thanks-more').addEventListener('click', function () { show('needs'); window.scrollTo(0, 0); });
+  document.getElementById('thanks-cal').addEventListener('click', function () { show('calendar'); window.scrollTo(0, 0); });
+  document.getElementById('copy-addr').addEventListener('click', function () {
+    var btn = this, text = document.getElementById('addr').textContent;
+    function done(ok) { btn.textContent = ok ? 'Copied' : 'Press and hold the address to copy'; }
+    try {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } catch (e) { done(false); }
+  });
+
+  if (PREVIEW) document.getElementById('preview-banner').hidden = false;
+
+  var h = (location.hash || '').replace('#', '');
+  show(h === 'calendar' ? 'calendar' : 'needs');
+  refresh();
+  setInterval(function () { if (!document.hidden) refresh(true); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(true); });
+
+  // for testing only
+  window.__pp = { days: days, slotIndex: slotIndex, state: state };
+})();
+</script>
+</body>
+</html>
