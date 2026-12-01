@@ -6,10 +6,10 @@
 <title>Help Patti and Prince</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Sign up to provide a meal, walk Prince, or help with a ride while Patti recovers from surgery.">
+<meta name="description" content="Sign up to bring a meal, walk Prince, or help with a ride while Patti recovers from surgery.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Help Patti">
-<meta property="og:description" content="Sign up to provide a meal, walk Prince, or help with a ride while Patti recovers from surgery.">
+<meta property="og:description" content="Sign up to bring a meal, walk Prince, or help with a ride while Patti recovers from surgery.">
 <meta property="og:url" content="https://carltondavis615.github.io/help-patti-and-prince/">
 <meta property="og:image" content="https://carltondavis615.github.io/help-patti-and-prince/share.jpg">
 <meta property="og:image:width" content="800">
@@ -19,7 +19,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Nunito:wght@800;900&display=swap">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Nunito:wght@800;900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Nunito:wght@800;900&display=swap"></noscript>
 <style>
 /* Layout: one calm column, big tap targets; a bright blue band up top with both photos, then sign-up and calendar views switched by two big buttons. */
 :root {
@@ -400,7 +403,7 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
   /* ===== end of settings ===== */
 
   var NEEDS = {
-    meals: { title: 'Provide a meal', short: 'Meals', blurb: 'Dinner each night, starting December 9.', notePrompt: "What you're providing (optional)" },
+    meals: { title: 'Bring a meal', short: 'Meals', blurb: 'Dinner each night, starting December 9.', notePrompt: "What you're bringing (optional)" },
     walks: { title: 'Walk Prince', short: 'Walks', blurb: 'A morning walk and an evening walk each day, starting December 9.', notePrompt: 'A note for Patti (optional)' },
     rides: { title: 'Rides and errands', short: 'Rides', blurb: "Let Patti know you can give a ride or run an errand. No calendar, just your name and when you're free.", notePrompt: 'When are you usually free?' }
   };
@@ -442,7 +445,9 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
   function applyList(list) {
     taken = {};
     (list || []).forEach(function (r) { if (r && r.slot && r.name) taken[r.slot] = { name: r.name, note: r.note || '' }; });
+    if (!PREVIEW) lsSet('pp-cache', list || []);
   }
+  var cached = PREVIEW ? null : lsGet('pp-cache', null);
 
   function api(method, body) {
     if (PREVIEW) {
@@ -469,6 +474,32 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
       return r.json();
     });
   }
+  // Google's script server is sometimes slow to wake up. If a read hasn't come back
+  // after a few seconds, send a second one (and a third) alongside it and use whichever
+  // answers first. Only reads do this; sign-ups are sent once.
+  var HEDGE_MS = 5000;
+  var GET_TRIES = 3;
+  var GET_GIVE_UP_MS = 45000;
+  function getList(tries) {
+    return new Promise(function (resolve, reject) {
+      var done = false, started = 0, failed = 0, timers = [];
+      function finish(fn, v) { if (done) return; done = true; timers.forEach(clearTimeout); fn(v); }
+      function one() {
+        started++;
+        api('GET').then(function (res) {
+          if (!res || !res.ok) throw new Error('bad response');
+          finish(resolve, res);
+        }).catch(function (e) {
+          failed++;
+          if (failed >= tries) finish(reject, e);
+          else if (started === failed) one();
+        });
+      }
+      one();
+      for (var k = 1; k < tries; k++) timers.push(setTimeout(function () { if (!done && started < tries) one(); }, HEDGE_MS * k));
+      timers.push(setTimeout(function () { finish(reject, new Error('timeout')); }, GET_GIVE_UP_MS));
+    });
+  }
 
   var statusEl = document.getElementById('status');
   function setStatus(msg, isError) {
@@ -479,17 +510,25 @@ footer { padding-block: 0 40px; color: var(--ink-soft); font-size: 0.95rem; text
   }
 
   var loadedOnce = false;
+  var fresh = false;
+  var loading = null;
+  if (cached) { applyList(cached); loadedOnce = true; }
   function refresh(quiet) {
+    if (loading) return loading;
     if (!quiet && !loadedOnce) setStatus('Loading the latest sign-ups...');
-    return api('GET').then(function (res) {
-      if (!res || !res.ok) throw new Error('bad response');
+    loading = getList(quiet ? 1 : GET_TRIES).then(function (res) {
       applyList(res.signups);
       loadedOnce = true;
-      setStatus('');
+      fresh = true;
+      if (statusEl.className.indexOf('error') < 0 || statusEl.getAttribute('data-load') === '1') setStatus('');
+      statusEl.removeAttribute('data-load');
       render();
     }).catch(function () {
+      if (quiet) return;
       if (!loadedOnce) setStatus("We couldn't load the sign-ups. Check your connection, then reload the page.", true);
-    });
+      else if (!fresh) { setStatus("We couldn't reach the sign-up list just now, so this shows what this phone saw last. Reload to try again.", true); statusEl.setAttribute('data-load', '1'); }
+    }).then(function () { loading = null; });
+    return loading;
   }
 
   /* ----- counts ----- */
